@@ -11,7 +11,7 @@ A python implementation of the Transformer architecture. The aim is to further i
 
 Install the project dependencies
 ```
-uv synd --locked
+uv sync --locked
 ```
 
 ## Testing
