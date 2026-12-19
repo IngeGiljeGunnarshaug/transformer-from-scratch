@@ -1,0 +1,36 @@
+name: Python package
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: "Set up Python"
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version-file: ".python-version"
+          
+    - name: Install the latest version of uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        
+    - name: Install dependencies
+      run: |
+        uv sync --locked
+    - name: Lint and Format with ruff
+      run: |
+        uv run ruff check .
+        uv run ruff format --check .
+    - name: Test with pytest
+      run: |
+        uv run pytest
