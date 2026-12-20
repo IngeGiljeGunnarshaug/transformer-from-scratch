@@ -151,7 +151,7 @@ Before merging, review the complete pull request diff and verify that:
 * The implementation is correct and maintainable
 * Relevant tests are included
 * All required CI checks pass
-* No unrelated changes of sensitive information are included
+* No unrelated changes or sensitive information are included
 
 Independent apporval is encouraged, but not currently mandatory.
 
