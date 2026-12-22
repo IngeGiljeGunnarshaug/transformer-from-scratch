@@ -2,6 +2,10 @@
 
 A python implementation of the Transformer architecture. The aim is to further improve my knowledge of Transformers, GitHub as well as software development.
 
+## Documentation
+
+- [Project architecture](docs/architecture.md)
+
 ## Prerequisits
 
 * Python
