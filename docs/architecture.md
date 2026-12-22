@@ -10,7 +10,7 @@ The decoder-only Transformer will receive token IDs as input. It will then learn
 
 ### I) Tokenizer
 
-The tokenizer should split text into tokens and assign each distinct token a unique token ID. It should also support converting token IDs back to text.
+The tokenizer should split text into tokens and assign each distinct token a unique token ID using byte-pair encoding. It should be fitted on training data exclusively and learned vocabulary and merge rules should remain fixed when tokenizing validation and test data. It should also support converting token IDs back to text.
 
 ### II) Data processing
 
@@ -42,25 +42,32 @@ The training component should repeatedly complete this sequence of steps in batc
 * Forward pass: Pass the processed training data through the model to obtain logits
 * Loss calculation: Measure the difference between the prediction and the next token ID target using a loss function
 * Backpropagation: Calculate the gradients of the loss with respect to the trainable parameters
-* Optimization: Update the trainable parameters with an optimizer
+* Optimization: Update the trainable parameters with an optimizer using only training data
 
-Evaluate the model with validation data without updating parameters after each epoch.
+Evaluate the model with validation data without updating parameters after each epoch, and final evaluation with test data after model selection.
 
 ### V) Inference:
 
 The inference phase should consist of these steps:
 
 * Tokenize input text to a sequence of token IDs
+* Sliding context window of 128, removing the oldest token from context window when limit is exceeded
 * Produce logits using trained model (parameters are not updated)
-* Select and append next token to sequence (repeating this and previous step until stopping conditions are met)
+* Select and append next token to sequence, using the logits at the final position to predict the next token (repeating this and two previous step until stopping conditions are met)
 * Decode sequence of token IDs to output text
 
-## 3. Implemented vs Planned functionality
+## 3. Evaluation
+
+The correctness of the software will be assessed with unit tests using pytest for individual components and to verify causal masking.
+
+The model performance should be assessed through model quality, cross-entropy loss and perplexity computed on validation and test data, and computational performance, training and inference throughput and inference latency.
+
+## 4. Implemented vs Planned functionality
 
 **Planned:** Functionality is described in the architecture but not yet implemented.
 **Partially implemented:** Some implementation exists, but the intended functionality is incomplete.
 **Implemented:** The intended functionality exists and behaves as intended.
-**Verified:** The implementation passes all relevant tests and quality checks.
+**Verified:** The implementation satisfies its defined acceptance criteria and passes the relevant verification procedures.
 
 | Functionality | Status |
 | --- | --- |
