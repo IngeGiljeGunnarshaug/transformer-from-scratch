@@ -1,15 +1,11 @@
 import pytest
 
-from transformer_from_scratch.tokenization.character import *
+from transformer_from_scratch.tokenization.character import CharacterTokenizer
 
 
 @pytest.mark.parametrize(
     "corpus, size",
-    [
-        ("banana", 3),
-        ("abcte", 5),
-        ("aaabbbcccfys", 6)
-    ],
+    [("banana", 3), ("abcte", 5), ("aaabbbcccfys", 6)],
 )
 def test_number_unique_characters(corpus, size):
     tokenizer_a = CharacterTokenizer(corpus)
@@ -22,7 +18,7 @@ def test_number_unique_characters(corpus, size):
     [
         ("banana", "abn", [i for i in range(len(set("banana")))]),
         ("abcre", "abcer", [i for i in range(len(set("abcre")))]),
-        ("aaabbbccctest", "abcest", [i for i in range(len(set("aaabbbccctest")))])
+        ("aaabbbccctest", "abcest", [i for i in range(len(set("aaabbbccctest")))]),
     ],
 )
 def test_contiguous_token_ids(corpus, encode, ids):
@@ -32,11 +28,8 @@ def test_contiguous_token_ids(corpus, encode, ids):
 
 
 @pytest.mark.parametrize(
-        "corpus, text, expected_encodings",
-        [
-            ("banana", "ba", [1, 0]),
-            ("abcre", "re", [4, 3])
-        ],
+    "corpus, text, expected_encodings",
+    [("banana", "ba", [1, 0]), ("abcre", "re", [4, 3])],
 )
 def test_encoding(corpus, text, expected_encodings):
     tokenizer = CharacterTokenizer(corpus)
@@ -46,11 +39,8 @@ def test_encoding(corpus, text, expected_encodings):
 
 
 @pytest.mark.parametrize(
-        "corpus, text, expected_decodings",
-        [
-            ("banana", [1, 0], "ba"),
-            ("abcre", [4, 3], "re")
-        ],
+    "corpus, text, expected_decodings",
+    [("banana", [1, 0], "ba"), ("abcre", [4, 3], "re")],
 )
 def test_decoding(corpus, text, expected_decodings):
     tokenizer = CharacterTokenizer(corpus)
@@ -60,11 +50,8 @@ def test_decoding(corpus, text, expected_decodings):
 
 
 @pytest.mark.parametrize(
-        "corpus, text, roundtrip",
-        [
-            ("banana", "ba", "ba"),
-            ("abcre", "re", "re")
-        ],
+    "corpus, text, roundtrip",
+    [("banana", "ba", "ba"), ("abcre", "re", "re")],
 )
 def test_roundtrip(corpus, text, roundtrip):
     tokenizer = CharacterTokenizer(corpus)
@@ -73,11 +60,7 @@ def test_roundtrip(corpus, text, roundtrip):
 
 
 @pytest.mark.parametrize(
-    "corpus_1, corpus_2, text",
-    [
-        ("banana", "nab", "ban"),
-        ("test", "ste", "set")
-    ]
+    "corpus_1, corpus_2, text", [("banana", "nab", "ban"), ("test", "ste", "set")]
 )
 def test_deterministic_tokenizer(corpus_1, corpus_2, text):
     tokenizer_1 = CharacterTokenizer(corpus_1)
@@ -89,9 +72,9 @@ def test_deterministic_tokenizer(corpus_1, corpus_2, text):
 @pytest.mark.parametrize(
     "corpus, text, expected_encoding",
     [
-        ("abcabc", "aaaa", [0,0,0,0]),
-        ("testtesttt", "tteesstt", [2,2,0,0,1,1,2,2])
-    ]
+        ("abcabc", "aaaa", [0, 0, 0, 0]),
+        ("testtesttt", "tteesstt", [2, 2, 0, 0, 1, 1, 2, 2]),
+    ],
 )
 def test_repeating_characters(corpus, text, expected_encoding):
     tokenizer = CharacterTokenizer(corpus)
@@ -103,9 +86,13 @@ def test_repeating_characters(corpus, text, expected_encoding):
     "corpus, text, expected_encoding",
     [
         ("abc test \n", "b a \n", [3, 1, 2, 1, 0]),
-        ("""efg hij \t
-         """, " e \t f", [2, 3, 2, 0, 2, 4])
-    ]
+        (
+            """efg hij \t
+         """,
+            " e \t f",
+            [2, 3, 2, 0, 2, 4],
+        ),
+    ],
 )
 def test_whitespaces_tabs_newline(corpus, text, expected_encoding):
     tokenizer = CharacterTokenizer(corpus)
@@ -115,10 +102,7 @@ def test_whitespaces_tabs_newline(corpus, text, expected_encoding):
 
 @pytest.mark.parametrize(
     "corpus, text, expected_encoding",
-    [
-        ("aæbøcå", "æøå", [4,5,3]),
-        ("påøæ", "åæø", [1,2,3])
-    ]
+    [("aæbøcå", "æøå", [4, 5, 3]), ("påøæ", "åæø", [1, 2, 3])],
 )
 def test_unicode_support(corpus, text, expected_encoding):
     tokenizer = CharacterTokenizer(corpus)
