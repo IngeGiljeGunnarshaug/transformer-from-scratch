@@ -53,7 +53,7 @@ class CharacterTokenizer:
             A string with characters from token IDs joined together.
                 Empty list returns empty string.
         Raises:
-            TypeError: If token_ids is not a list, or contaisn values
+            TypeError: If token_ids is not a list, or contains values
                 that are not integers.
             ValueError: If a token ID is outside allowed range.
         """

@@ -5,7 +5,7 @@ from transformer_from_scratch.tokenization.character import CharacterTokenizer
 
 @pytest.mark.parametrize(
     "corpus, size",
-    [("banana", 3), ("abcte", 5), ("aaabbbcccfys", 6)],
+    [("banana", 3), ("abcte", 5), ("aaabbbcccfys", 6), (" ", 1)],
 )
 def test_number_unique_characters(corpus, size):
     tokenizer_a = CharacterTokenizer(corpus)
@@ -50,13 +50,21 @@ def test_decoding(corpus, text, expected_decodings):
 
 
 @pytest.mark.parametrize(
-    "corpus, text, roundtrip",
-    [("banana", "ba", "ba"), ("abcre", "re", "re")],
+    "corpus, text",
+    [
+        ("banana", "ba"),
+        ("abcre", "re"),
+        (" æøå", "æ ø å"),
+        ("æøå", "æøå"),
+        ("hello world", "hello world"),
+        ("   ", "   "),
+        ("ÆØÅæøå", "ÆØÅæøå"),
+    ],
 )
-def test_roundtrip(corpus, text, roundtrip):
+def test_roundtrip(corpus, text):
     tokenizer = CharacterTokenizer(corpus)
 
-    assert tokenizer.decode(tokenizer.encode(text)) == roundtrip
+    assert tokenizer.decode(tokenizer.encode(text)) == text
 
 
 @pytest.mark.parametrize(
@@ -129,8 +137,53 @@ def test_unknown_character():
         tokenizer.encode("d")
 
 
-def test_invalid_token_id():
+def test_upper_boundary_token_id():
     tokenizer = CharacterTokenizer("abc")
 
     with pytest.raises(ValueError):
-        tokenizer.decode([5])
+        tokenizer.decode([tokenizer.vocab_size])
+
+
+def test_negative_token_id():
+    tokenizer = CharacterTokenizer("abc")
+    with pytest.raises(ValueError):
+        tokenizer.decode([-5])
+
+
+def test_boolean_token_id():
+    tokenizer = CharacterTokenizer("abc")
+    with pytest.raises(TypeError):
+        tokenizer.decode([True])
+
+
+def test_string_token_id():
+    tokenizer = CharacterTokenizer(" ")
+    with pytest.raises(TypeError):
+        tokenizer.decode(["abc"])
+
+
+def test_empty_corpus():
+    with pytest.raises(ValueError):
+        CharacterTokenizer("")
+
+
+@pytest.mark.parametrize("corpus", [([1]), (5), (True)])
+def test_non_string_corpus(corpus):
+    with pytest.raises(TypeError):
+        CharacterTokenizer(corpus)
+
+
+@pytest.mark.parametrize("token_ids", ["abc", True, 123, None])
+def test_non_list_decoding_input(token_ids):
+    tokenizer = CharacterTokenizer("abc")
+
+    with pytest.raises(TypeError):
+        tokenizer.decode(token_ids)
+
+
+@pytest.mark.parametrize("text", [123, True, None, ["a", "b"]])
+def test_non_string_encoding_input(text):
+    tokenizer = CharacterTokenizer("abc")
+
+    with pytest.raises(TypeError):
+        tokenizer.encode(text)
